@@ -1,0 +1,175 @@
+<main class="dashboard">
+  @if (data(); as d) {
+    <header class="page-header">
+      <h1>Painel do Diretor</h1>
+      <p>{{ d.schoolName }} · gestão por exceção</p>
+    </header>
+
+    <section class="kpis">
+      <mat-card class="kpi">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>insights</mat-icon>
+          <mat-card-title>Média Geral</mat-card-title>
+          <mat-card-subtitle>Todas as turmas</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <span class="kpi-value">{{ d.overallAverage | number: '1.1-1' }}</span>
+          <span class="kpi-trend" [class.positive]="d.overallAverageTrend >= 0">
+            <mat-icon>{{ d.overallAverageTrend >= 0 ? 'trending_up' : 'trending_down' }}</mat-icon>
+            {{ d.overallAverageTrend | number: '1.1-1' }} vs. período anterior
+          </span>
+        </mat-card-content>
+      </mat-card>
+      <mat-card class="kpi kpi-risk">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>warning</mat-icon>
+          <mat-card-title>Alunos em Risco</mat-card-title>
+          <mat-card-subtitle>Retenção ou evasão</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <span class="kpi-value">{{ d.studentsAtRisk }}</span>
+          <span class="kpi-trend">{{ atRiskRate() | percent: '1.1-1' }} de {{ d.totalStudents }} alunos</span>
+        </mat-card-content>
+      </mat-card>
+      <mat-card class="kpi kpi-ok">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>groups</mat-icon>
+          <mat-card-title>Engajamento Docente</mat-card-title>
+          <mat-card-subtitle>Professores ativos</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <span class="kpi-value">{{ d.teacherEngagement }}%</span>
+        </mat-card-content>
+      </mat-card>
+    </section>
+
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Alertas Preditivos</mat-card-title>
+        <mat-card-subtitle>Alunos com risco de retenção ou evasão</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <ul class="alerts">
+          @for (a of d.alerts; track a.id) {
+            <li class="alert" [class]="'alert level-' + a.level.toLowerCase()">
+              <span class="badge">{{ a.level }}</span>
+              <div class="alert-body">
+                <strong>{{ a.studentName }}</strong>
+                <span class="alert-meta">{{ a.className }}</span>
+                <span>{{ a.reason }}</span>
+              </div>
+              <span class="probability">{{ a.probability | percent }}</span>
+            </li>
+          }
+        </ul>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Ranking de Turmas</mat-card-title>
+        <mat-card-subtitle>Ordenado pela média das avaliações</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="table-wrapper">
+          <table mat-table [dataSource]="d.ranking">
+            <ng-container matColumnDef="position">
+              <th mat-header-cell *matHeaderCellDef>#</th>
+              <td mat-cell *matCellDef="let r">{{ r.position }}º</td>
+            </ng-container>
+            <ng-container matColumnDef="className">
+              <th mat-header-cell *matHeaderCellDef>Turma</th>
+              <td mat-cell *matCellDef="let r">{{ r.className }}</td>
+            </ng-container>
+            <ng-container matColumnDef="teacher">
+              <th mat-header-cell *matHeaderCellDef>Professor(a)</th>
+              <td mat-cell *matCellDef="let r">{{ r.teacher }}</td>
+            </ng-container>
+            <ng-container matColumnDef="studentCount">
+              <th mat-header-cell *matHeaderCellDef>Alunos</th>
+              <td mat-cell *matCellDef="let r">{{ r.studentCount }}</td>
+            </ng-container>
+            <ng-container matColumnDef="averageScore">
+              <th mat-header-cell *matHeaderCellDef>Média</th>
+              <td mat-cell *matCellDef="let r">
+                <span class="score" [class]="'score ' + scoreLevel(r.averageScore)">{{ r.averageScore | number: '1.1-1' }}</span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="alertCount">
+              <th mat-header-cell *matHeaderCellDef>Em alerta</th>
+              <td mat-cell *matCellDef="let r">{{ r.alertCount }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="rankingColumns"></tr>
+            <tr mat-row *matRowDef="let r; columns: rankingColumns"></tr>
+          </table>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Mapa de Calor de Desempenho</mat-card-title>
+        <mat-card-subtitle>Turmas × disciplinas</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="table-wrapper">
+          <table class="heatmap">
+            <thead>
+              <tr>
+                <th></th>
+                @for (c of d.heatmapColumns; track c) {
+                  <th>{{ c }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of d.heatmap; track row.label) {
+                <tr>
+                  <th>{{ row.label }}</th>
+                  @for (s of row.scores; track $index) {
+                    <td [class]="heatClass(s)">{{ s === null ? '—' : (s | number: '1.1-1') }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Engajamento do Corpo Docente</mat-card-title>
+        <mat-card-subtitle>Uso das ferramentas por professor</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="table-wrapper">
+          <table mat-table [dataSource]="d.teacherUsage">
+            <ng-container matColumnDef="teacher">
+              <th mat-header-cell *matHeaderCellDef>Professor(a)</th>
+              <td mat-cell *matCellDef="let t">{{ t.teacher }}</td>
+            </ng-container>
+            <ng-container matColumnDef="lastAccess">
+              <th mat-header-cell *matHeaderCellDef>Último acesso</th>
+              <td mat-cell *matCellDef="let t">{{ t.lastAccess }}</td>
+            </ng-container>
+            <ng-container matColumnDef="assessments">
+              <th mat-header-cell *matHeaderCellDef>Avaliações</th>
+              <td mat-cell *matCellDef="let t">{{ t.assessmentsRegistered }}</td>
+            </ng-container>
+            <ng-container matColumnDef="validated">
+              <th mat-header-cell *matHeaderCellDef>IA validadas</th>
+              <td mat-cell *matCellDef="let t">{{ t.suggestionsValidated }}</td>
+            </ng-container>
+            <ng-container matColumnDef="pending">
+              <th mat-header-cell *matHeaderCellDef>IA pendentes</th>
+              <td mat-cell *matCellDef="let t">{{ t.suggestionsPending }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="usageColumns"></tr>
+            <tr mat-row *matRowDef="let t; columns: usageColumns"></tr>
+          </table>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  }
+</main>

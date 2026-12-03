@@ -1,0 +1,149 @@
+<main class="dashboard">
+  <header class="page-header">
+    <button mat-stroked-button type="button" class="refresh" [disabled]="refreshing()" (click)="refresh()">
+      <mat-icon>refresh</mat-icon>
+      {{ refreshing() ? 'Atualizando...' : 'Atualizar' }}
+    </button>
+    @if (data()?.generatedAt; as generatedAt) {
+      <small class="generated">Atualizado em {{ generatedAt | date: 'dd/MM/yyyy HH:mm' }}</small>
+    }
+    <h1>Painel do Gestor de Rede</h1>
+    <p>Gestão por exceção: o que exige atenção agora em toda a rede.</p>
+  </header>
+
+  @if (data(); as d) {
+    <section class="kpis">
+      <mat-card class="kpi">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>insights</mat-icon>
+          <mat-card-title>Média da Rede</mat-card-title>
+          <mat-card-subtitle>{{ d.kpis.totalSchools }} escolas · {{ d.kpis.totalStudents | number }} alunos</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <span class="kpi-value">{{ d.kpis.networkAverage | number: '1.1-1' }}</span>
+          <span class="kpi-trend" [class.positive]="d.kpis.networkAverageTrend >= 0">
+            <mat-icon>{{ d.kpis.networkAverageTrend >= 0 ? 'trending_up' : 'trending_down' }}</mat-icon>
+            {{ d.kpis.networkAverageTrend | number: '1.1-1' }} vs. período anterior
+          </span>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="kpi kpi-risk">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>warning</mat-icon>
+          <mat-card-title>Alunos em Risco</mat-card-title>
+          <mat-card-subtitle>Retenção ou evasão</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <span class="kpi-value">{{ d.kpis.studentsAtRisk }}</span>
+          <span class="kpi-trend">
+            {{ atRiskPercentage() | percent: '1.1-1' }} da rede · {{ d.kpis.criticalAlerts }} críticos
+          </span>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="kpi kpi-engagement">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>groups</mat-icon>
+          <mat-card-title>Engajamento Docente</mat-card-title>
+          <mat-card-subtitle>Professores ativos na plataforma</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <span class="kpi-value">{{ d.kpis.teacherEngagement }}%</span>
+        </mat-card-content>
+      </mat-card>
+    </section>
+
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Alertas Preditivos</mat-card-title>
+        <mat-card-subtitle>Alunos com risco de retenção ou evasão, do mais crítico ao menos</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <ul class="alerts">
+          @for (alert of d.alerts; track alert.id) {
+            <li class="alert" [class]="'alert level-' + alert.level.toLowerCase()">
+              <span class="badge">{{ levelLabel(alert.level) }}</span>
+              <div class="alert-body">
+                <strong>{{ alert.studentName }}</strong>
+                <span class="alert-meta">{{ alert.schoolName }} · {{ alert.className }}</span>
+                <span>{{ alert.reason }}</span>
+              </div>
+              <div class="alert-side">
+                <span class="type">{{ typeLabel(alert.type) }}</span>
+                <span class="probability">{{ alert.probability | percent }}</span>
+              </div>
+            </li>
+          }
+        </ul>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Mapa de Calor de Desempenho</mat-card-title>
+        <mat-card-subtitle>Média por série e disciplina em toda a rede</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="table-wrapper">
+          <table class="heatmap">
+            <thead>
+              <tr>
+                <th></th>
+                @for (col of d.heatmap.columns; track col) {
+                  <th>{{ col }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of d.heatmap.rows; track row.label) {
+                <tr>
+                  <th>{{ row.label }}</th>
+                  @for (score of row.scores; track $index) {
+                    <td [class]="heatClass(score)">{{ score === null ? '—' : (score | number: '1.1-1') }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Engajamento do Corpo Docente</mat-card-title>
+        <mat-card-subtitle>Uso das ferramentas por escola</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="table-wrapper">
+          <table mat-table [dataSource]="d.engagement">
+            <ng-container matColumnDef="school">
+              <th mat-header-cell *matHeaderCellDef>Escola</th>
+              <td mat-cell *matCellDef="let row">{{ row.schoolName }}</td>
+            </ng-container>
+            <ng-container matColumnDef="teachers">
+              <th mat-header-cell *matHeaderCellDef>Professores ativos</th>
+              <td mat-cell *matCellDef="let row">
+                {{ row.activeTeachers }}/{{ row.totalTeachers }}
+                <span class="muted">({{ engagementRate(row) | percent }})</span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="assessments">
+              <th mat-header-cell *matHeaderCellDef>Avaliações registradas</th>
+              <td mat-cell *matCellDef="let row">{{ row.assessmentsRegistered }}</td>
+            </ng-container>
+            <ng-container matColumnDef="suggestions">
+              <th mat-header-cell *matHeaderCellDef>Sugestões de IA validadas</th>
+              <td mat-cell *matCellDef="let row">{{ row.aiSuggestionsValidated }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="engagementColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: engagementColumns"></tr>
+          </table>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  } @else if (failed()) {
+    <p class="dashboard-error" role="alert">{{ errorMessage() }}</p>
+  }
+</main>

@@ -1,0 +1,7 @@
+{
+  "/api": {
+    "target": "https://cognit-edu-api-326028103083.southamerica-east1.run.app",
+    "secure": false,
+    "changeOrigin": true
+  }
+}

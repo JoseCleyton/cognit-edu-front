@@ -1,0 +1,156 @@
+<main class="signup-page">
+  <nav class="signup-nav">
+    <a class="brand" routerLink="/"><span class="brand-mark">C</span>CognitEdu</a>
+    <a routerLink="/login">Já tem cadastro? <strong>Entrar</strong></a>
+  </nav>
+
+  @if (returnMessage(); as message) {
+    <section class="return-card" role="status">
+      <span class="return-icon">✓</span>
+      <div><h1>Estamos acompanhando seu pagamento</h1><p>{{ message }}</p></div>
+      @if (requestId(); as id) { <small>Solicitação {{ id }}</small> }
+      @if (paymentStatus() === 'RECEIVED') {
+        <a mat-flat-button color="primary" routerLink="/ativar-conta" [queryParams]="{ solicitacao: requestId() }">Criar senha</a>
+        <a routerLink="/">Voltar ao início</a>
+      } @else {
+        @if (paymentStatus() === 'PENDING' || paymentStatus() === null) {
+          <button mat-button type="button" [disabled]="checking()" (click)="checkPaymentStatus()">{{ checking() ? 'Verificando...' : 'Verificar pagamento' }}</button>
+        }
+        <button mat-button type="button" (click)="retryPayment()">Voltar ao pagamento</button>
+      }
+    </section>
+  } @else {
+    <header class="signup-heading">
+      <p class="eyebrow">COMECE SUA JORNADA</p>
+      <h1>Encontre o espaço ideal para você.</h1>
+      <p>Conheça as opções e crie sua conta no CognitEdu.</p>
+    </header>
+
+    <div class="steps" aria-label="Etapas do cadastro">
+      <div [class.active]="step() === 1" [class.complete]="step() === 2"><span>1</span><div><strong>Seus dados</strong><small>Plano e cadastro</small></div></div>
+      <i></i>
+      <div [class.active]="step() === 2"><span>2</span><div><strong>Pagamento</strong><small>Escolha como pagar</small></div></div>
+    </div>
+
+    @if (pricingError(); as message) { <p class="error" role="alert">{{ message }}</p> }
+    @if (error(); as message) { <p class="error" role="alert">{{ message }}</p> }
+
+    @if (step() === 1) {
+      <section class="plan-section">
+        <div class="section-title"><div><p class="eyebrow">PLANOS</p><h2>Escolha o seu espaço</h2></div><span>Todos os planos incluem acesso à plataforma CognitEdu.</span></div>
+        <div class="plan-grid">
+          <button type="button" class="plan-card" [class.selected]="licenseType() === 'INDIVIDUAL'" (click)="selectLicense('INDIVIDUAL')">
+            <span class="plan-check">{{ licenseType() === 'INDIVIDUAL' ? '✓' : '' }}</span>
+            <span class="plan-symbol">◇</span><strong>Individual</strong>
+            <span class="plan-description">Para o professor que trabalha de forma independente e acompanha seus próprios alunos e grupos.</span>
+            <span class="plan-features"><i>✓</i> Espaço independente <i>✓</i> Turmas e avaliações próprias</span>
+          </button>
+          <button type="button" class="plan-card" [class.selected]="licenseType() === 'SCHOOL'" (click)="selectLicense('SCHOOL')">
+            <span class="plan-check">{{ licenseType() === 'SCHOOL' ? '✓' : '' }}</span>
+            <span class="plan-symbol">▦</span><strong>Escola</strong>
+            <span class="plan-description">Para uma instituição que quer organizar seus educadores, turmas e acompanhamento pedagógico.</span>
+            <span class="plan-features"><i>✓</i> Um espaço escolar <i>✓</i> Equipe e turmas da escola</span>
+          </button>
+          <button type="button" class="plan-card" [class.selected]="licenseType() === 'NETWORK'" (click)="selectLicense('NETWORK')">
+            <span class="plan-check">{{ licenseType() === 'NETWORK' ? '✓' : '' }}</span>
+            <span class="plan-symbol">◎</span><strong>Rede</strong>
+            <span class="plan-description">Para redes municipais, estaduais ou grupos que precisam conectar várias escolas.</span>
+            <span class="plan-features"><i>✓</i> Várias escolas <i>✓</i> Visão consolidada da rede</span>
+          </button>
+        </div>
+        @if (pricing(); as prices) {
+          <p class="plan-prices">
+            Mensal: <strong>{{ prices.monthlyPrice | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</strong>
+            · Anual: <strong>{{ prices.annualPrice | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</strong>
+          </p>
+        }
+      </section>
+
+      <mat-card class="form-card">
+        <mat-card-content>
+          <div class="form-heading"><div><p class="eyebrow">ETAPA 1 DE 2</p><h2>Conte um pouco sobre você</h2></div><span>Campos com * são obrigatórios</span></div>
+          <form [formGroup]="form" (ngSubmit)="submitRegistration()">
+            <div class="form-grid">
+              <mat-form-field appearance="outline"><mat-label>Nome completo *</mat-label><input matInput formControlName="applicantName" autocomplete="name" maxlength="200" /></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>Função *</mat-label><input matInput formControlName="occupation" placeholder="Ex.: Professor, diretor(a), gestor(a)" maxlength="120" /></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>E-mail de contato *</mat-label><input matInput type="email" formControlName="email" autocomplete="email" maxlength="320" /></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>Telefone / WhatsApp com DDD *</mat-label><input matInput type="tel" formControlName="phone" autocomplete="tel" placeholder="(11) 91234-5678" maxlength="30" /><mat-error>Informe um telefone com DDD.</mat-error></mat-form-field>
+              <mat-form-field appearance="outline" class="full"><mat-label>Logradouro (rua, avenida) *</mat-label><input matInput formControlName="address" autocomplete="address-line1" maxlength="500" /></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>Número *</mat-label><input matInput formControlName="addressNumber" autocomplete="address-line2" maxlength="20" /></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>Complemento</mat-label><input matInput formControlName="complement" maxlength="120" /></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>Bairro *</mat-label><input matInput formControlName="neighborhood" maxlength="120" /></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>CEP *</mat-label><input matInput formControlName="postalCode" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9" /></mat-form-field>
+              @if (licenseType() === 'INDIVIDUAL') {
+                <mat-form-field appearance="outline" class="full"><mat-label>CPF *</mat-label><input matInput formControlName="taxId" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="18" /></mat-form-field>
+              } @else {
+                <mat-form-field appearance="outline"><mat-label>{{ licenseType() === 'SCHOOL' ? 'Nome da escola' : 'Nome da rede' }} *</mat-label><input matInput formControlName="organizationName" maxlength="200" /></mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>CNPJ *</mat-label><input matInput formControlName="taxId" inputmode="numeric" autocomplete="off" placeholder="00.000.000/0000-00" maxlength="18" /></mat-form-field>
+              }
+            </div>
+            <mat-checkbox formControlName="contactConsent">Aceito ser contatado sobre meu cadastro e a contratação.</mat-checkbox>
+            <div class="form-footer"><p>Seus dados serão usados para processar o cadastro e a contratação.</p><button mat-flat-button color="primary" type="submit" [disabled]="saving()">{{ saving() ? 'Salvando...' : 'Continuar' }} <span aria-hidden="true">→</span></button></div>
+          </form>
+        </mat-card-content>
+      </mat-card>
+    } @else {
+      <mat-card class="payment-card">
+        <mat-card-content>
+          <div class="form-heading"><div><p class="eyebrow">ETAPA 2 DE 2</p><h2>Escolha seu plano de pagamento</h2></div><button mat-button type="button" (click)="step.set(1)">← Voltar aos dados</button></div>
+          <div class="payment-layout">
+            <section>
+              <h3>Periodicidade</h3>
+              <div class="choice-grid">
+                <button type="button" class="choice-card" [class.selected]="billingPeriod() === 'MONTHLY'" (click)="billingPeriod.set('MONTHLY')">
+                  <span>{{ billingPeriod() === 'MONTHLY' ? '●' : '○' }} Mensal</span>
+                  @if (price('MONTHLY'); as amount) { <strong>{{ amount | currency:'BRL':'symbol':'1.2-2':'pt-BR' }} <small>/ mês</small></strong> }
+                </button>
+                <button type="button" class="choice-card" [class.selected]="billingPeriod() === 'ANNUAL'" (click)="billingPeriod.set('ANNUAL')">
+                  <span>{{ billingPeriod() === 'ANNUAL' ? '●' : '○' }} Anual</span>
+                  @if (price('ANNUAL'); as amount) { <strong>{{ amount | currency:'BRL':'symbol':'1.2-2':'pt-BR' }} <small>/ ano</small></strong> }
+                </button>
+              </div>
+              <h3 class="payment-title">Forma de pagamento</h3>
+              @if (localCheckoutPro) {
+                <p>Escolha Pix ou cartão no Mercado Pago. O pagamento é avulso e a renovação é manual.</p>
+              } @else {
+                <div class="method-list">
+                  <button type="button" class="method-card" [class.selected]="paymentMethod() === 'PIX'" (click)="paymentMethod.set('PIX')"><span class="radio">{{ paymentMethod() === 'PIX' ? '●' : '○' }}</span><span><strong>Pix</strong><small>Pagamento à vista do período escolhido. A renovação é manual.</small></span><b>PIX</b></button>
+                  <button type="button" class="method-card" [class.selected]="paymentMethod() === 'CREDIT_CARD'" (click)="paymentMethod.set('CREDIT_CARD')"><span class="radio">{{ paymentMethod() === 'CREDIT_CARD' ? '●' : '○' }}</span><span><strong>Cartão de crédito</strong><small>Cobrança recorrente pelo Mercado Pago, conforme a periodicidade.</small></span><b>▰</b></button>
+                </div>
+              }
+            </section>
+            <aside class="order-summary">
+              <p class="eyebrow">RESUMO</p><h3>{{ licenseType() === 'INDIVIDUAL' ? 'Individual' : licenseType() === 'SCHOOL' ? 'Escola' : 'Rede' }}</h3>
+              <p>{{ billingPeriod() === 'MONTHLY' ? 'Plano mensal' : 'Plano anual' }}</p>
+              <div class="summary-price">
+                @if (price(billingPeriod()); as amount) { <strong>{{ amount | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</strong> }
+                <span>{{ billingPeriod() === 'MONTHLY' ? 'por mês' : 'por ano' }}</span>
+              </div>
+              <p class="secure-note">Pagamento processado com segurança pelo Mercado Pago. A conta será criada após a confirmação do pagamento.</p>
+              <button mat-flat-button color="primary" type="button" [disabled]="paying() || !requestId() || !pricing()" (click)="pay()">{{ paying() ? 'Conectando ao Mercado Pago...' : 'Continuar para pagar' }} <span aria-hidden="true">→</span></button>
+            </aside>
+          </div>
+          @if (pixQrCode(); as pix) {
+            <section class="pix-instructions">
+              <h3>Pague com Pix</h3>
+              <p>Leia o QR Code com o aplicativo do seu banco. A ativação ocorre depois que o Mercado Pago confirmar o pagamento.</p>
+              <img [src]="'data:image/png;base64,' + pix.image" alt="QR Code Pix" />
+              @if (pix.expiresAt) { <p>QR Code válido até {{ pix.expiresAt | date:'short' }}.</p> }
+              <label for="pix-payload">Código Pix</label>
+              <textarea id="pix-payload" readonly rows="3">{{ pix.payload }}</textarea>
+              <button mat-stroked-button type="button" (click)="copyPixCode()">
+                {{ pixCopied() ? 'Código copiado' : 'Copiar código Pix' }}
+              </button>
+              <button mat-button type="button" [disabled]="checking()" (click)="checkPaymentStatus()">{{ checking() ? 'Verificando...' : 'Já paguei — verificar status' }}</button>
+              @if (paymentStatus() === 'PENDING') {
+                <p role="status">Pagamento ainda não confirmado. Tente verificar novamente em alguns instantes.</p>
+              }
+            </section>
+          }
+          <p class="checkout-note">O pagamento é processado com segurança pelo Mercado Pago. O retorno ao site não confirma o pagamento; a ativação acontece após a confirmação pelo Mercado Pago.</p>
+        </mat-card-content>
+      </mat-card>
+    }
+    <footer class="signup-footer"><a routerLink="/">← Voltar ao CognitEdu</a><span>Pagamento e dados protegidos.</span></footer>
+  }
+</main>

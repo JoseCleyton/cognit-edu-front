@@ -1,0 +1,21 @@
+:host{display:block;min-height:100vh}
+.login-page{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;background:#fff}
+.login-brand{display:flex;flex-direction:column;justify-content:center;padding:clamp(36px,8vw,100px);color:#fff;background:linear-gradient(145deg,#1a237e,#00796b)}
+.brand-mark{width:56px;height:56px;display:grid;place-items:center;margin-bottom:48px;border-radius:16px;background:#ffffff20}
+.eyebrow{margin:0 0 14px;color:#00897b;font-size:12px;font-weight:700;letter-spacing:.14em}
+.login-brand .eyebrow{color:#a7eee1}
+.login-brand h1{max-width:560px;margin:0;font-size:clamp(36px,5vw,60px);font-weight:500;letter-spacing:-.04em;line-height:1.1}
+.brand-copy{max-width:440px;color:#ffffffc7;line-height:1.7}
+.login-panel{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:40px 24px}
+.login-card{width:min(100%,440px);border-radius:16px;box-shadow:none}
+.login-card mat-card-content{padding:24px}
+.login-card h2{margin:0;color:#20233a;font-size:32px;font-weight:600;letter-spacing:-.03em}
+.form-intro{margin:10px 0 32px;color:#687080;font-size:14px}
+form{display:flex;flex-direction:column;gap:8px}mat-form-field{width:100%}
+.submit-button{min-height:50px;margin-top:6px;border-radius:8px;font-size:15px;font-weight:600}
+.submit-button mat-spinner{margin:auto}
+.login-error{margin:0 0 4px;color:#b3261e;font-size:13px}
+.security-note{display:flex;align-items:center;justify-content:center;gap:8px;margin:26px 0 0;color:#737b89;font-size:12px;line-height:1.5;text-align:center}
+.mobile-brand{display:none}
+footer{margin-top:32px;color:#858b96;font-size:12px;text-align:center}
+@media(max-width:680px){.login-page{display:block;background:#f5f6fa}.login-brand{display:none}.login-panel{min-height:100vh;padding:24px 16px}.login-card mat-card-content{padding:18px 8px}.mobile-brand{display:inline-flex;align-items:center;gap:8px;margin:0 0 40px;color:#1a237e;font-size:18px;font-weight:700;text-decoration:none}}

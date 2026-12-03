@@ -1,0 +1,43 @@
+.summary {
+  display: flex;
+  gap: 16px;
+  margin: 16px 0;
+
+  mat-card {
+    padding: 16px 24px;
+  }
+
+  strong {
+    font-size: 1.6rem;
+    margin-right: 6px;
+  }
+}
+
+.risk-table {
+  width: 100%;
+}
+
+.level {
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+
+  &.CRITICO {
+    background: #fde0e0;
+    color: #9b1c1c;
+  }
+
+  &.ALTO {
+    background: #ffe8cc;
+    color: #9a4a00;
+  }
+
+  &.MODERADO {
+    background: #fff6c8;
+    color: #7a6200;
+  }
+}
+
+.error {
+  color: #9b1c1c;
+}

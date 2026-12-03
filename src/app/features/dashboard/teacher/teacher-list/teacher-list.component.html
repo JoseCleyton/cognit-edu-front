@@ -1,0 +1,58 @@
+<main class="dashboard">
+  <header class="page-header">
+    <h1>Professores</h1>
+    <p>Professores cadastrados, suas escolas e turmas.</p>
+  </header>
+  <mat-card>
+    <mat-card-content>
+      @if (error(); as message) {
+        <p class="error">{{ message }}</p>
+      }
+      <div class="table-wrapper">
+        <table mat-table [dataSource]="teachers()">
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>Professor</th>
+            <td mat-cell *matCellDef="let t">{{ t.name }}</td>
+          </ng-container>
+          <ng-container matColumnDef="school">
+            <th mat-header-cell *matHeaderCellDef>Escola</th>
+            <td mat-cell *matCellDef="let t">{{ t.schoolName }}</td>
+          </ng-container>
+          <ng-container matColumnDef="class">
+            <th mat-header-cell *matHeaderCellDef>Turma</th>
+            <td mat-cell *matCellDef="let t">{{ t.schoolClassName || '—' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="subject">
+            <th mat-header-cell *matHeaderCellDef>Especialização</th>
+            <td mat-cell *matCellDef="let t">{{ t.subjectName || '—' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="phone">
+            <th mat-header-cell *matHeaderCellDef>Telefone</th>
+            <td mat-cell *matCellDef="let t">{{ t.phone || '—' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let t">
+              <a mat-icon-button [routerLink]="['/dashboard/teachers', t.id, 'edit']" aria-label="Editar">
+                <mat-icon>edit</mat-icon>
+              </a>
+              <button mat-icon-button (click)="remove(t)" aria-label="Excluir">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="columns"></tr>
+          <tr mat-row *matRowDef="let t; columns: columns"></tr>
+        </table>
+      </div>
+      @if (teachers().length === 0 && !error()) {
+        <p class="muted">Nenhum professor cadastrado.</p>
+      }
+    </mat-card-content>
+    <mat-card-actions>
+      <a mat-flat-button color="primary" routerLink="/dashboard/teachers/new">
+        <mat-icon>add</mat-icon> Cadastrar Professor
+      </a>
+    </mat-card-actions>
+  </mat-card>
+</main>

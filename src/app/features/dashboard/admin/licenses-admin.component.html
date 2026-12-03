@@ -1,0 +1,198 @@
+<main class="dashboard">
+  <header class="page-header">
+    <h1>Licenças e acessos</h1>
+    <p>Solicitações de novos clientes, pagamentos e licenças vigentes.</p>
+  </header>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+    <button mat-button type="button" [disabled]="loading()" (click)="load(requestedPage())">
+      Tentar novamente
+    </button>
+  }
+
+  <mat-card>
+    <mat-card-content>
+      <h2>Valores dos planos</h2>
+      <p class="hint">Os valores são iguais para rede, escola e particular. A alteração será exibida no site de licenças.</p>
+      @if (pricingError(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+      @if (pricingSaved()) {
+        <p role="status">Valores atualizados.</p>
+      }
+      <form class="row" [formGroup]="pricingForm" (ngSubmit)="savePricing()">
+        <label>
+          Mensal (R$)
+          <input type="number" min="0.01" max="99999999.99" step="0.01"
+                 formControlName="monthlyPrice" [disabled]="pricingLoading() || pricingSaving()" />
+        </label>
+        <label>
+          Anual (R$)
+          <input type="number" min="0.01" max="99999999.99" step="0.01"
+                 formControlName="annualPrice" [disabled]="pricingLoading() || pricingSaving()" />
+        </label>
+        <button mat-flat-button color="primary" type="submit"
+                [disabled]="pricingLoading() || pricingSaving() || pricingForm.invalid">
+          {{ pricingSaving() ? 'Salvando...' : 'Salvar valores' }}
+        </button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card>
+    <mat-card-content>
+      <h2>Solicitações de acesso</h2>
+      @if (requestsError(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+        <button mat-button type="button" [disabled]="requestsLoading()" (click)="loadRequests(requestedRequestsPage())">
+          Tentar novamente
+        </button>
+      }
+      @if (requestsLoading()) {
+        <p aria-live="polite">Carregando solicitações...</p>
+      }
+      @if (requests(); as requestData) {
+        @if (requestData.items.length > 0) {
+          <div style="overflow-x: auto">
+            <table class="answers">
+              <thead>
+                <tr>
+                  <th>Solicitante</th><th>Tipo</th><th>Organização</th><th>Período</th>
+                  <th>Solicitação</th><th>Pagamento</th><th>Recebida</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (request of requestData.items; track request.id) {
+                  <tr>
+                    <td>
+                      <strong>{{ request.applicantName }}</strong><br />
+                      <a [href]="'mailto:' + request.email">{{ request.email }}</a><br />
+                      {{ request.phone }}
+                      <details>
+                        <summary>Dados completos</summary>
+                        <dl>
+                          <dt>Função</dt><dd>{{ request.occupation }}</dd>
+                          <dt>Endereço</dt><dd>{{ request.address }}</dd>
+                          <dt>CPF/CNPJ</dt><dd>{{ request.taxId }}</dd>
+                          <dt>Organização</dt><dd>{{ request.organizationName }}</dd>
+                          <dt>Forma de pagamento</dt><dd>{{ request.paymentMethod ?? 'Ainda não escolhida' }}</dd>
+                          <dt>Valor</dt><dd>{{ request.priceCents === null ? 'Ainda não definido' : (request.priceCents / 100 | currency:'BRL':'symbol':'1.2-2':'pt-BR') }}</dd>
+                          <dt>Usuário provisionado</dt><dd>{{ request.provisionedUserId ?? 'Aguardando pagamento' }}</dd>
+                        </dl>
+                      </details>
+                    </td>
+                    <td>{{ typeLabels[request.licenseType] }}</td>
+                    <td>{{ request.organizationName }}</td>
+                    <td>{{ request.billingPeriod === 'ANNUAL' ? 'Anual' : 'Mensal' }}</td>
+                    <td>{{ requestStatusLabels[request.status] }}</td>
+                    <td>{{ paymentStatusLabels[request.paymentStatus] }}</td>
+                    <td>{{ request.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else if (!requestsLoading()) {
+          <p class="empty">Nenhuma solicitação recebida.</p>
+        }
+        <div class="row">
+          <button mat-button type="button" [disabled]="requestsLoading() || requestData.page === 0"
+                  (click)="loadRequests(requestData.page - 1)">Anterior</button>
+          <span>Página {{ requestData.page + 1 }}</span>
+          <button mat-button type="button" [disabled]="requestsLoading() || !requestData.hasNext"
+                  (click)="loadRequests(requestData.page + 1)">Próxima</button>
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card>
+    <mat-card-content>
+      <h2>Licenças</h2>
+      <p class="hint">A licença de rede cobre as escolas vinculadas. A data final é válida até o fim do dia em Brasília.</p>
+      @if (loading()) {
+        <p aria-live="polite">Carregando licenças...</p>
+      }
+      @if (result(); as data) {
+        @if (data.items.length > 0) {
+          <div style="overflow-x: auto">
+            <table class="answers">
+              <thead>
+                <tr><th>Tipo</th><th>Situação</th><th>Escopo</th><th>Validade</th><th>Origem</th><th></th></tr>
+              </thead>
+              <tbody>
+                @for (license of data.items; track license.id) {
+                  <tr>
+                    <td>{{ license.type ? typeLabels[license.type] : 'Não classificada' }}</td>
+                    <td>{{ statusLabel(license) }}</td>
+                    <td>{{ license.networkName ?? license.tenantName }}</td>
+                    <td>{{ license.expiresOn ? (license.expiresOn | date:'dd/MM/yyyy') : 'Sem prazo' }}</td>
+                    <td>{{ license.manuallyGranted ? 'Manual' : 'Sistema' }}</td>
+                    <td>
+                      <button mat-button type="button" [disabled]="savingLicense() !== null"
+                              (click)="editingLicense.set(editingLicense() === license.id ? null : license.id)">
+                        {{ editingLicense() === license.id ? 'Fechar' : 'Gerenciar' }}
+                      </button>
+                    </td>
+                  </tr>
+                  @if (editingLicense() === license.id) {
+                    <tr>
+                      <td colspan="6">
+                        <div class="row">
+                          <label>
+                            Tipo
+                            <select #typeSelect [value]="license.networkId ? 'NETWORK' : (license.type ?? 'SCHOOL')">
+                              @if (license.networkId) {
+                                <option value="NETWORK">Rede</option>
+                              } @else {
+                                <option value="SCHOOL">Escola</option>
+                                <option value="INDIVIDUAL">Particular</option>
+                              }
+                            </select>
+                          </label>
+                          <label>
+                            Situação
+                            <select #statusSelect [value]="license.status === 'PROVISIONAL' ? 'ACTIVE' : license.status">
+                              <option value="ACTIVE">Ativa</option>
+                              <option value="SUSPENDED">Suspensa</option>
+                              <option value="CANCELLED">Cancelada</option>
+                            </select>
+                          </label>
+                          <label>
+                            Válida até
+                            <input #expiresInput type="date" [value]="license.expiresOn ?? ''" />
+                          </label>
+                          <label class="grow">
+                            Motivo obrigatório
+                            <input #reasonInput type="text" maxlength="500" required />
+                          </label>
+                          <button mat-flat-button color="primary" type="button"
+                                  [disabled]="savingLicense() === license.id"
+                                  (click)="saveLicense(license, typeSelect.value, statusSelect.value, expiresInput.value, reasonInput.value)">
+                            {{ savingLicense() === license.id ? 'Salvando...' : 'Salvar' }}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else if (!loading()) {
+          <p class="empty">Nenhuma licença cadastrada.</p>
+        }
+        <div class="row">
+          <button mat-button type="button" [disabled]="loading() || data.page === 0" (click)="load(data.page - 1)">
+            Anterior
+          </button>
+          <span>Página {{ data.page + 1 }}</span>
+          <button mat-button type="button" [disabled]="loading() || !data.hasNext" (click)="load(data.page + 1)">
+            Próxima
+          </button>
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+</main>

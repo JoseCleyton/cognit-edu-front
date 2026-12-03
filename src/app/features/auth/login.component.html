@@ -1,0 +1,93 @@
+<main class="login-page">
+  <section class="login-brand" aria-label="CognitEdu">
+    <div class="brand-mark">
+      <mat-icon aria-hidden="true">school</mat-icon>
+    </div>
+    <p class="eyebrow">INTELIGÊNCIA PEDAGÓGICA</p>
+    <h1>Educação que evolui com cada aluno.</h1>
+    <p class="brand-copy">
+      Acompanhe resultados, fortaleça o ensino e transforme dados em novas oportunidades de aprendizagem.
+    </p>
+  </section>
+
+  <section class="login-panel">
+    <mat-card class="login-card">
+      <mat-card-content>
+        <a class="mobile-brand" routerLink="/" aria-label="CognitEdu">
+          <mat-icon aria-hidden="true">school</mat-icon>
+          <span>CognitEdu</span>
+        </a>
+
+        <p class="eyebrow">BEM-VINDO(A) DE VOLTA</p>
+        <h2>Acesse sua conta</h2>
+        <p class="form-intro">Entre com seu e-mail e senha cadastrados.</p>
+
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <mat-form-field appearance="outline">
+            <mat-label>Usuário ou e-mail</mat-label>
+            <input
+              matInput
+              type="text"
+              formControlName="email"
+              autocomplete="username"
+              placeholder="nome_de_usuário@cognit-edu"
+              required
+            />
+            <mat-icon matSuffix>mail_outline</mat-icon>
+            @if (form.controls.email.hasError('required') && form.controls.email.touched) {
+              <mat-error>Informe seu usuário ou e-mail.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Senha</mat-label>
+            <input
+              matInput
+              [type]="passwordVisible() ? 'text' : 'password'"
+              formControlName="password"
+              autocomplete="current-password"
+              required
+            />
+            <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              [attr.aria-label]="passwordVisible() ? 'Ocultar senha' : 'Mostrar senha'"
+              (click)="passwordVisible.set(!passwordVisible())"
+            >
+              <mat-icon>{{ passwordVisible() ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            @if (form.controls.password.hasError('required') && form.controls.password.touched) {
+              <mat-error>Informe sua senha.</mat-error>
+            }
+          </mat-form-field>
+
+          @if (errorMessage()) {
+            <p class="login-error" role="alert">{{ errorMessage() }}</p>
+          }
+
+          <button
+            mat-flat-button
+            color="primary"
+            class="submit-button"
+            type="submit"
+            [disabled]="loading()"
+          >
+            @if (loading()) {
+              <mat-spinner diameter="20" aria-label="Entrando"></mat-spinner>
+            } @else {
+              <span>Entrar</span>
+              <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+            }
+          </button>
+        </form>
+
+        <p class="security-note">
+          <mat-icon aria-hidden="true">lock</mat-icon>
+          Acesso protegido e exclusivo para sua comunidade escolar.
+        </p>
+      </mat-card-content>
+    </mat-card>
+    <footer>© {{ currentYear }} CognitEdu · Aprender, acompanhar, evoluir.</footer>
+  </section>
+</main>

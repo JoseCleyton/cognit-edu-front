@@ -1,1 +1,172 @@
-/* You can add global styles to this file, and also import other style files */
+@use '@angular/material' as mat;
+
+$brand-indigo: #1a237e;
+$brand-teal: #00897b;
+
+// Deep Indigo (#1A237E) is indigo-900 and Teal (#00897B) is teal-600 in the Material palettes.
+$primary: mat.define-palette(mat.$indigo-palette, 900);
+$accent: mat.define-palette(mat.$teal-palette, 600);
+$warn: mat.define-palette(mat.$red-palette);
+
+$theme: mat.define-light-theme((
+  color: (primary: $primary, accent: $accent, warn: $warn),
+  typography: mat.define-typography-config(),
+  density: 0,
+));
+
+@include mat.core();
+@include mat.all-component-themes($theme);
+
+:root {
+  --brand-indigo: #{$brand-indigo};
+  --brand-teal: #{$brand-teal};
+}
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; background: #f5f6fa; }
+
+$indigo: #1a237e;
+$teal: #00897b;
+$red: #b71c1c;
+$amber: #ef6c00;
+
+.dashboard {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.page-header {
+  h1 { margin: 0; color: $indigo; }
+  p { margin: 4px 0 0; color: #555; }
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+}
+
+.kpi {
+  border-top: 4px solid $indigo;
+
+  mat-icon[mat-card-avatar] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: $indigo;
+    color: #fff;
+    border-radius: 50%;
+  }
+
+  &.kpi-risk { border-top-color: $red; mat-icon[mat-card-avatar] { background: $red; } .kpi-value { color: $red; } }
+  &.kpi-ok { border-top-color: $teal; mat-icon[mat-card-avatar] { background: $teal; } .kpi-value { color: $teal; } }
+}
+
+.kpi-value {
+  display: block;
+  margin-top: 16px;
+  font-size: 48px;
+  font-weight: 500;
+  color: $indigo;
+}
+
+.kpi-trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: $red;
+
+  &.positive { color: $teal; }
+}
+
+.alerts {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.alert {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  border-left: 6px solid $indigo;
+  border-radius: 4px;
+  background: #fafafa;
+
+  &.level-critico { border-left-color: $red; }
+  &.level-alto { border-left-color: $amber; }
+  &.level-moderado { border-left-color: #f9a825; }
+}
+
+.badge {
+  min-width: 76px;
+  padding: 2px 10px;
+  border-radius: 12px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: #fff;
+  background: $indigo;
+
+  .level-critico & { background: $red; }
+  .level-alto & { background: $amber; }
+  .level-moderado & { background: #f9a825; }
+
+  &.badge-ok { background: $teal; }
+}
+
+.alert-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.alert-meta, .muted { color: #666; font-size: 13px; }
+
+.muted { display: block; margin-top: 4px; }
+
+.actions { display: flex; gap: 8px; }
+
+.probability { font-size: 20px; font-weight: 500; }
+
+.table-wrapper { overflow-x: auto; }
+
+table { width: 100%; }
+
+.score {
+  display: inline-block;
+  min-width: 44px;
+  padding: 2px 10px;
+  border-radius: 12px;
+  text-align: center;
+  font-weight: 500;
+  color: #fff;
+
+  &.score-good { background: $teal; }
+  &.score-regular { background: $indigo; }
+  &.score-low { background: $red; }
+}
+
+.heatmap {
+  border-collapse: separate;
+  border-spacing: 4px;
+  text-align: center;
+
+  th { font-weight: 500; padding: 8px; }
+  td { padding: 12px 8px; border-radius: 4px; font-weight: 500; color: #fff; }
+
+  .heat-good { background: $teal; }
+  .heat-regular { background: #43a047; }
+  .heat-warn { background: $amber; }
+  .heat-low { background: $red; }
+  .heat-empty { background: #e0e0e0; color: #666; }
+}

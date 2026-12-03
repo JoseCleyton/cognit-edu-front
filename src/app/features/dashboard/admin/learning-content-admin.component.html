@@ -1,0 +1,74 @@
+<main class="dashboard">
+  <header class="page-header">
+    <h1>Catálogo de conteúdos</h1>
+    <p>Conteúdos públicos recomendados na trilha dos alunos, por habilidade da BNCC. Não contém dados de alunos.</p>
+  </header>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <mat-card>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="add()" class="row">
+        <mat-form-field class="grow">
+          <mat-label>Título</mat-label>
+          <input matInput formControlName="title" maxlength="200" />
+        </mat-form-field>
+        <mat-form-field class="narrow">
+          <mat-label>Tipo</mat-label>
+          <mat-select formControlName="type">
+            <mat-option value="VIDEO">Vídeo</mat-option>
+            <mat-option value="LEITURA">Leitura</mat-option>
+            <mat-option value="DESAFIO">Desafio</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field class="narrow">
+          <mat-label>Descritor BNCC</mat-label>
+          <input matInput formControlName="descriptorCode" placeholder="EF06MA07" />
+          @if (form.controls.descriptorCode.hasError('pattern')) {
+            <mat-error>Use um código como EF06MA07</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field class="narrow">
+          <mat-label>Componente</mat-label>
+          <input matInput formControlName="component" />
+        </mat-form-field>
+        <mat-form-field class="grow">
+          <mat-label>URL</mat-label>
+          <input matInput formControlName="url" placeholder="https://" />
+          @if (form.controls.url.hasError('pattern')) {
+            <mat-error>Use uma URL http(s)</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field class="grow">
+          <mat-label>Descrição (melhora a recomendação)</mat-label>
+          <input matInput formControlName="description" maxlength="1000" />
+        </mat-form-field>
+        <button mat-flat-button color="primary" type="submit" [disabled]="saving()">Adicionar</button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card>
+    <mat-card-content>
+      <table class="answers">
+        <thead><tr><th>Descritor</th><th>Ano</th><th>Tipo</th><th>Título</th><th></th></tr></thead>
+        <tbody>
+          @for (i of items(); track i.id) {
+            <tr>
+              <td>{{ i.descriptorCode }}</td>
+              <td>{{ i.gradeYear }}º</td>
+              <td>{{ i.type }}</td>
+              <td><a [href]="i.url" target="_blank" rel="noopener noreferrer">{{ i.title }}</a></td>
+              <td class="actions"><button mat-button color="warn" type="button" (click)="remove(i)">Excluir</button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      @if (items().length === 0) {
+        <p class="empty">Nenhum conteúdo cadastrado.</p>
+      }
+    </mat-card-content>
+  </mat-card>
+</main>

@@ -1,0 +1,91 @@
+<main class="dashboard">
+  <header class="page-header">
+    <h1>Nova avaliação</h1>
+    <p>Informe o gabarito e a habilidade da BNCC de cada questão. Não é possível editar as questões depois.</p>
+  </header>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="save()" class="dashboard">
+    <mat-card>
+      <mat-card-content class="row">
+        <mat-form-field appearance="outline" class="grow">
+          <mat-label>Título</mat-label>
+          <input matInput formControlName="title" maxlength="200" />
+          @if (form.controls.title.hasError('required')) {
+            <mat-error>Informe o título</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="narrow">
+          <mat-label>Data de aplicação</mat-label>
+          <input matInput type="date" formControlName="appliedOn" [max]="today" />
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="grow">
+          <mat-label>Descrição (opcional)</mat-label>
+          <input matInput formControlName="description" maxlength="2000" />
+        </mat-form-field>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-header><mat-card-title>Questões ({{ questions.length }})</mat-card-title></mat-card-header>
+      <mat-card-content class="questions" formArrayName="questions">
+        <p class="hint">Digite o código ou parte do texto da habilidade (ex.: EF06MA07 ou "frações") para buscar.</p>
+        @for (q of questions.controls; track q; let i = $index) {
+          <div class="question" [formGroupName]="i">
+            <span class="num">{{ i + 1 }}.</span>
+            <mat-form-field appearance="outline" class="code">
+              <mat-label>Habilidade BNCC</mat-label>
+              <input
+                matInput
+                formControlName="code"
+                [matAutocomplete]="auto"
+                (input)="search(codeInput.value)"
+                #codeInput
+                style="text-transform: uppercase"
+              />
+              <mat-autocomplete #auto="matAutocomplete">
+                @for (d of suggestions(); track d.code) {
+                  <mat-option [value]="d.code">{{ d.code }} — {{ d.description }}</mat-option>
+                }
+              </mat-autocomplete>
+              @if (q.get('code')?.hasError('pattern')) {
+                <mat-error>Código inválido</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="opt">
+              <mat-label>Gabarito</mat-label>
+              <mat-select formControlName="option">
+                @for (o of options; track o) {
+                  <mat-option [value]="o">{{ o }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="stmt">
+              <mat-label>Enunciado (opcional)</mat-label>
+              <input matInput formControlName="statement" maxlength="500" />
+            </mat-form-field>
+            <button mat-icon-button type="button" aria-label="Remover questão" (click)="removeQuestion(i)"
+              [disabled]="questions.length === 1">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        }
+        <div>
+          <button mat-stroked-button type="button" (click)="addQuestion()" [disabled]="questions.length >= 60">
+            <mat-icon>add</mat-icon>
+            Adicionar questão
+          </button>
+        </div>
+      </mat-card-content>
+      <mat-card-actions align="end">
+        <a mat-button routerLink="/dashboard/exams">Cancelar</a>
+        <button mat-flat-button color="primary" type="submit" [disabled]="saving()">
+          {{ saving() ? 'Salvando...' : 'Criar avaliação' }}
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </form>
+</main>

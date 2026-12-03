@@ -1,0 +1,188 @@
+<main class="dashboard">
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  @if (exam(); as e) {
+    <header class="page-header row">
+      <div>
+        <h1>{{ e.title }}</h1>
+        <p>Aplicada em {{ e.appliedOn | date: 'dd/MM/yyyy' }} · {{ e.questions.length }} questões · nota máxima {{ e.maxScore }}</p>
+      </div>
+      <span class="right">
+        <a mat-button routerLink="/dashboard/exams">Voltar</a>
+        <button mat-button color="warn" type="button" (click)="remove()">Excluir</button>
+      </span>
+    </header>
+
+    <mat-tab-group animationDuration="0ms">
+      <mat-tab label="Respostas">
+        <mat-card>
+          <mat-card-content>
+            <p class="hint">Digite a alternativa marcada (A–E) por aluno e questão. Deixe em branco se não respondeu.</p>
+            @if (message(); as ok) {
+              <p class="success" role="status">{{ ok }}</p>
+            }
+            @if (grid(); as g) {
+              <div style="overflow-x: auto">
+                <table class="answers">
+                  <thead>
+                    <tr>
+                      <th>Aluno</th>
+                      @for (p of positions(); track p) {
+                        <th>{{ p }}</th>
+                      }
+                      <th>Nota</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (s of g.students; track s.studentId) {
+                      <tr>
+                        <td>{{ s.name }}</td>
+                        @for (p of positions(); track p; let i = $index) {
+                          <td>
+                            <input
+                              class="cell"
+                              maxlength="1"
+                              [value]="cell(s.studentId, i)"
+                              [attr.aria-label]="'Questão ' + p + ' de ' + s.name"
+                              (input)="edit(s.studentId, i, $any($event.target).value)"
+                            />
+                          </td>
+                        }
+                        <td [class.below-min]="s.score !== null && s.score < g.minAverage">
+                          {{ s.score === null ? '—' : (s.score | number: '1.1-2') }}
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+              @if (g.students.length === 0) {
+                <p class="empty">Esta turma ainda não possui alunos.</p>
+              }
+              @if (invalid()) {
+                <p class="error" role="alert">Use apenas as alternativas A, B, C, D ou E.</p>
+              }
+            }
+          </mat-card-content>
+          <mat-card-actions align="end">
+            <button mat-flat-button color="primary" type="button" [disabled]="saving() || invalid()" (click)="save()">
+              {{ saving() ? 'Salvando...' : 'Salvar respostas' }}
+            </button>
+          </mat-card-actions>
+        </mat-card>
+      </mat-tab>
+
+      <mat-tab label="Desempenho">
+        @if (performance(); as p) {
+          <mat-card>
+            <mat-card-content>
+              <div class="summary">
+                <div><strong>{{ p.gradedStudents }}</strong>alunos corrigidos</div>
+                <div><strong>{{ p.averagePercentage | number: '1.0-1' }}%</strong>média da turma</div>
+              </div>
+              @if (p.gradedStudents === 0) {
+                <p class="hint">Lance as respostas para ver o desempenho por habilidade.</p>
+              } @else {
+                <h3>Domínio por habilidade (menor primeiro)</h3>
+                <table class="answers">
+                  <thead><tr><th>Habilidade</th><th>Acertos</th><th>Domínio</th></tr></thead>
+                  <tbody>
+                    @for (d of p.byDescriptor; track d.code) {
+                      <tr>
+                        <td>
+                          <strong>{{ d.code }}</strong>
+                          @if (d.description) { <div class="desc">{{ d.description }}</div> }
+                        </td>
+                        <td>{{ d.hits }}/{{ d.attempts }}</td>
+                        <td>
+                          <div class="bar" [class]="'bar ' + level(d.mastery)"><span [style.width.%]="d.mastery"></span></div>
+                          {{ d.mastery | number: '1.0-1' }}%
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+
+                <h3>Por questão</h3>
+                <table class="answers">
+                  <thead><tr><th>Q</th><th>Habilidade</th><th>Gabarito</th><th>Acerto</th><th>Alternativas marcadas</th></tr></thead>
+                  <tbody>
+                    @for (q of p.byQuestion; track q.position) {
+                      <tr>
+                        <td>{{ q.position }}</td>
+                        <td>{{ q.descriptorCode }}</td>
+                        <td>{{ q.correctOption }}</td>
+                        <td>{{ q.hitRate | number: '1.0-1' }}%</td>
+                        <td>{{ options(q.optionCounts) }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              }
+            </mat-card-content>
+          </mat-card>
+        }
+      </mat-tab>
+
+      <mat-tab label="Insights">
+        <mat-card>
+          <mat-card-content>
+            <p class="hint">
+              A IA analisa apenas dados agregados e anônimos da turma. Os nomes dos alunos nos grupos de reforço são
+              resolvidos pelo sistema, nunca enviados à IA. Revise as sugestões antes de aplicá-las.
+            </p>
+            <button mat-flat-button color="primary" type="button" [disabled]="insightsBusy()" (click)="generateInsights()">
+              {{ insightsBusy() ? 'Gerando...' : insights() ? 'Gerar novamente' : 'Gerar insights' }}
+            </button>
+
+            @if (insights(); as i) {
+              @if (i.status === 'PENDING') {
+                <p class="hint" role="status">Analisando o desempenho da turma...</p>
+              }
+              @if (i.status === 'FAILED') {
+                <p class="error" role="alert">{{ i.error }}</p>
+              }
+              @if (i.report; as r) {
+                <h3>Resumo</h3>
+                <p>{{ r.summary }}</p>
+
+                <h3>Causas prováveis</h3>
+                <ul>
+                  @for (c of r.rootCauses; track c.descriptorCode) {
+                    <li><strong>{{ c.descriptorCode }}</strong>: {{ c.misconception }}</li>
+                  }
+                </ul>
+
+                <h3>Plano de ação</h3>
+                <ul>
+                  @for (a of r.actionPlan; track $index) {
+                    <li>{{ a.action }} <em>({{ priorityLabel(a.priority) }} · {{ a.timeframe }})</em></li>
+                  }
+                </ul>
+
+                @if (i.groups.length > 0) {
+                  <h3>Grupos de reforço</h3>
+                  @for (g of i.groups; track g.label) {
+                    <p>
+                      <strong>{{ g.label }}</strong> ({{ g.descriptors.join(', ') }}):
+                      {{ g.students.map(toName).join(', ') }}
+                    </p>
+                    @if (g.strategy) { <p class="desc">{{ g.strategy }}</p> }
+                  }
+                }
+
+                @if (i.validatedByTeacher) {
+                  <p class="success" role="status">Validado por você em {{ i.validatedAt | date: 'dd/MM/yyyy HH:mm' }}.</p>
+                } @else {
+                  <button mat-stroked-button type="button" (click)="validateInsights()">Validar sugestões</button>
+                }
+              }
+            }
+          </mat-card-content>
+        </mat-card>
+      </mat-tab>
+    </mat-tab-group>
+  }
+</main>

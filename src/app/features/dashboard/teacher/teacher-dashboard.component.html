@@ -1,0 +1,78 @@
+<main class="dashboard">
+  @if (data(); as d) {
+    <header class="page-header">
+      <h1>Painel do Professor</h1>
+      <p>Olá, {{ d.teacherName }}. Saúde pedagógica das suas turmas.</p>
+    </header>
+
+    <section class="kpis">
+      @for (c of d.classes; track c.id) {
+        <mat-card class="kpi" [class.kpi-risk]="c.averageScore < 7">
+          <mat-card-header>
+            <mat-card-title>{{ c.name }}</mat-card-title>
+            <mat-card-subtitle>{{ c.subject }} · {{ c.studentCount }} alunos</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <span class="kpi-value">{{ c.averageScore | number: '1.1-1' }}</span>
+            <span class="muted">
+              Frequência {{ c.attendance | percent }} · {{ c.studentsAtRisk }} em risco
+            </span>
+          </mat-card-content>
+        </mat-card>
+      }
+    </section>
+
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Maiores Lacunas (BNCC)</mat-card-title>
+        <mat-card-subtitle>Descritores com maior índice de erro, identificados pela IA</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <ul class="alerts">
+          @for (e of d.topErrors; track e.descriptor + e.className) {
+            <li class="alert level-alto">
+              <span class="badge">{{ e.descriptor }}</span>
+              <div class="alert-body">
+                <strong>{{ e.description }}</strong>
+                <span class="alert-meta">{{ e.className }}</span>
+              </div>
+              <span class="probability">{{ e.errorRate | percent }}</span>
+            </li>
+          }
+        </ul>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Sugestões de Intervenção da IA</mat-card-title>
+        <mat-card-subtitle>{{ pendingCount() }} aguardando sua validação</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <ul class="alerts">
+          @for (s of d.suggestions; track s.id) {
+            <li class="alert">
+              <div class="alert-body">
+                <strong>{{ s.title }}</strong>
+                <span class="alert-meta">{{ s.className }}{{ s.studentName ? ' · ' + s.studentName : ' · Turma inteira' }}</span>
+                <span>{{ s.description }}</span>
+              </div>
+              @if (statusOf(s.id, s.status); as status) {
+                @if (status === 'PENDENTE') {
+                  <div class="actions">
+                    <button mat-stroked-button (click)="decide(s.id, 'REJEITADA')">Rejeitar</button>
+                    <button mat-flat-button color="primary" (click)="decide(s.id, 'APROVADA')">Aprovar</button>
+                  </div>
+                } @else {
+                  <span class="badge" [class.badge-ok]="status === 'APROVADA'">
+                    {{ status === 'APROVADA' ? 'Aprovada' : 'Rejeitada' }}
+                  </span>
+                }
+              }
+            </li>
+          }
+        </ul>
+      </mat-card-content>
+    </mat-card>
+  }
+</main>

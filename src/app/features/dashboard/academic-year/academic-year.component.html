@@ -1,0 +1,103 @@
+<main class="dashboard">
+  <header class="page-header">
+    <h1>Ano Letivo</h1>
+    <p>
+      Inicie o ano letivo e defina a média mínima. O sistema usa esse valor e o período do ano para os alertas de risco,
+      a situação dos alunos e a validação das datas das provas.
+    </p>
+  </header>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+  @if (success(); as message) {
+    <p class="success" role="status">{{ message }}</p>
+  }
+
+  <mat-card>
+    <mat-card-content>
+      <mat-form-field appearance="outline" class="grow">
+        <mat-label>Escola</mat-label>
+        <mat-select [formControl]="schoolId" (selectionChange)="load()">
+          @for (s of schools(); track s.id) {
+            <mat-option [value]="s.id">{{ s.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      @if (active(); as current) {
+        <h2>Ano letivo ativo: {{ current.year }}</h2>
+        <p>
+          {{ current.startDate | date: 'dd/MM/yyyy' }} a {{ current.endDate | date: 'dd/MM/yyyy' }} · média mínima
+          {{ current.minAverage | number: '1.0-2' }}
+        </p>
+        <div class="row">
+          <mat-form-field appearance="outline" class="narrow">
+            <mat-label>Média mínima</mat-label>
+            <input matInput type="number" step="0.1" min="0" max="10" [formControl]="newAverage" />
+          </mat-form-field>
+          <button mat-stroked-button type="button" [disabled]="newAverage.invalid" (click)="saveAverage()">
+            Atualizar média
+          </button>
+          <button mat-stroked-button color="warn" type="button" (click)="closeYear()">Encerrar ano letivo</button>
+        </div>
+      } @else {
+        <p class="hint">Nenhum ano letivo ativo. Sem ele, os alertas usam média mínima 6 e consideram todas as provas.</p>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card>
+    <mat-card-content>
+      <h2>Iniciar novo ano letivo</h2>
+      <form [formGroup]="form" (ngSubmit)="start()" class="row">
+        <mat-form-field appearance="outline" class="narrow">
+          <mat-label>Ano</mat-label>
+          <input matInput type="number" formControlName="year" />
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="narrow">
+          <mat-label>Início</mat-label>
+          <input matInput type="date" formControlName="startDate" />
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="narrow">
+          <mat-label>Fim</mat-label>
+          <input matInput type="date" formControlName="endDate" />
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="narrow">
+          <mat-label>Média mínima</mat-label>
+          <input matInput type="number" step="0.1" min="0" max="10" formControlName="minAverage" />
+        </mat-form-field>
+        <button mat-flat-button color="primary" type="submit">Iniciar ano letivo</button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card>
+    <mat-card-content>
+      <h2>Histórico</h2>
+      <table mat-table [dataSource]="years()">
+        <ng-container matColumnDef="year">
+          <th mat-header-cell *matHeaderCellDef>Ano</th>
+          <td mat-cell *matCellDef="let y">{{ y.year }}</td>
+        </ng-container>
+        <ng-container matColumnDef="period">
+          <th mat-header-cell *matHeaderCellDef>Período</th>
+          <td mat-cell *matCellDef="let y">{{ y.startDate | date: 'dd/MM/yyyy' }} a {{ y.endDate | date: 'dd/MM/yyyy' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="minAverage">
+          <th mat-header-cell *matHeaderCellDef>Média mínima</th>
+          <td mat-cell *matCellDef="let y">{{ y.minAverage | number: '1.0-2' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Situação</th>
+          <td mat-cell *matCellDef="let y">{{ y.active ? 'Ativo' : 'Encerrado' }}</td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      </table>
+      @if (years().length === 0) {
+        <p class="empty">Nenhum ano letivo iniciado para esta escola.</p>
+      }
+    </mat-card-content>
+  </mat-card>
+</main>

@@ -1,0 +1,115 @@
+<mat-toolbar color="primary">
+  <div class="brand" (click)="goHome()">
+    <mat-icon class="logo">school</mat-icon>
+    <span>CognitEdu</span>
+  </div>
+
+  <nav class="menu">
+    @if (session.role() === 'GESTOR_REDE') {
+      <button mat-button [matMenuTriggerFor]="schoolMenu">
+        Escola
+        <mat-icon iconPositionEnd>arrow_drop_down</mat-icon>
+      </button>
+      <mat-menu #schoolMenu="matMenu">
+        <a mat-menu-item routerLink="/dashboard/schools">
+          <mat-icon>list</mat-icon>
+          <span>Listar Escolas</span>
+        </a>
+        <a mat-menu-item routerLink="/dashboard/schools/new">
+          <mat-icon>add_business</mat-icon>
+          <span>Cadastrar Escola</span>
+        </a>
+      </mat-menu>
+      <button mat-button [matMenuTriggerFor]="managerMenu">
+        Diretor
+        <mat-icon iconPositionEnd>arrow_drop_down</mat-icon>
+      </button>
+      <mat-menu #managerMenu="matMenu">
+        <a mat-menu-item routerLink="/dashboard/principals">
+          <mat-icon>list</mat-icon>
+          <span>Listar Diretores</span>
+        </a>
+        <a mat-menu-item routerLink="/dashboard/principals/new">
+          <mat-icon>person_add</mat-icon>
+          <span>Cadastrar Diretor</span>
+        </a>
+      </mat-menu>
+    }
+    @if (session.role() === 'PRINCIPAL') {
+      <button mat-button [matMenuTriggerFor]="teacherMenu">
+        Professor
+        <mat-icon iconPositionEnd>arrow_drop_down</mat-icon>
+      </button>
+      <mat-menu #teacherMenu="matMenu">
+        <a mat-menu-item routerLink="/dashboard/teachers">
+          <mat-icon>list</mat-icon>
+          <span>Listar Professores</span>
+        </a>
+        <a mat-menu-item routerLink="/dashboard/teachers/new">
+          <mat-icon>person_add</mat-icon>
+          <span>Cadastrar Professor</span>
+        </a>
+      </mat-menu>
+      <button mat-button [matMenuTriggerFor]="subjectMenu">
+        Disciplina
+        <mat-icon iconPositionEnd>arrow_drop_down</mat-icon>
+      </button>
+      <mat-menu #subjectMenu="matMenu">
+        <a mat-menu-item routerLink="/dashboard/subjects">
+          <mat-icon>list</mat-icon>
+          <span>Listar Disciplinas</span>
+        </a>
+        <a mat-menu-item routerLink="/dashboard/subjects/new">
+          <mat-icon>menu_book</mat-icon>
+          <span>Cadastrar Disciplina</span>
+        </a>
+      </mat-menu>
+      <button mat-button [matMenuTriggerFor]="studentMenu">
+        Aluno
+        <mat-icon iconPositionEnd>arrow_drop_down</mat-icon>
+      </button>
+      <mat-menu #studentMenu="matMenu">
+        <a mat-menu-item routerLink="/dashboard/students">
+          <mat-icon>list</mat-icon>
+          <span>Listar Alunos</span>
+        </a>
+        <a mat-menu-item routerLink="/dashboard/student/new">
+          <mat-icon>person_add</mat-icon>
+          <span>Cadastrar Aluno</span>
+        </a>
+      </mat-menu>
+       <button mat-button [matMenuTriggerFor]="classMenu">
+        Turma
+        <mat-icon iconPositionEnd>arrow_drop_down</mat-icon>
+      </button>
+      <mat-menu #classMenu="matMenu">
+        <a mat-menu-item routerLink="/dashboard/classes">
+          <mat-icon>list</mat-icon>
+          <span>Listar Turmas</span>
+        </a>
+        <a mat-menu-item routerLink="/dashboard/classes/new">
+          <mat-icon>group_add</mat-icon>
+          <span>Cadastrar Turma</span>
+        </a>
+      </mat-menu>
+      <a mat-button routerLink="/dashboard/academic-year">Ano letivo</a>
+      <a mat-button routerLink="/dashboard/calendar">Calendário</a>
+    }
+    @if (session.role() === 'MASTER_ADMIN') {
+      <a mat-button routerLink="/dashboard/admin/content">Conteúdos</a>
+      <a mat-button routerLink="/dashboard/admin/licenses">Licenças</a>
+    }
+    @if (session.role() === 'TEACHER') {
+      <a mat-button routerLink="/dashboard/attendance">Ata de Presença</a>
+      <a mat-button routerLink="/dashboard/exams">Avaliações</a>
+      <a mat-button routerLink="/dashboard/risk">Monitor de risco</a>
+    }
+  </nav>
+
+  <div class="profile">
+    <mat-icon>account_circle</mat-icon>
+    <span class="profile-name">{{ session.user()?.name }}</span>
+    <button mat-button type="button" (click)="logout()">Sair</button>
+  </div>
+</mat-toolbar>
+<router-outlet />

@@ -1,0 +1,96 @@
+<main class="dashboard">
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+  @if (data(); as d) {
+    <header class="page-header">
+      <h1>Meu Painel</h1>
+      <p>{{ d.studentName }} · {{ d.className }}</p>
+    </header>
+
+    <section class="kpis">
+      <mat-card class="kpi" [class.kpi-risk]="d.overallAverage < d.minAverage">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>insights</mat-icon>
+          <mat-card-title>Média Geral</mat-card-title>
+        </mat-card-header>
+        <mat-card-content><span class="kpi-value">{{ d.overallAverage | number: '1.1-1' }}</span></mat-card-content>
+      </mat-card>
+      <mat-card class="kpi kpi-ok">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>event_available</mat-icon>
+          <mat-card-title>Frequência</mat-card-title>
+        </mat-card-header>
+        <mat-card-content><span class="kpi-value">{{ d.attendance | percent }}</span></mat-card-content>
+      </mat-card>
+      <mat-card class="kpi">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>route</mat-icon>
+          <mat-card-title>Minha Trilha</mat-card-title>
+          <mat-card-subtitle>Plano de reforço</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content><span class="kpi-value">{{ progress() | percent }}</span></mat-card-content>
+      </mat-card>
+    </section>
+
+    <mat-card>
+      <mat-card-header><mat-card-title>Notas por Disciplina</mat-card-title></mat-card-header>
+      <mat-card-content>
+        <ul class="alerts">
+          @for (g of d.grades; track g.subject) {
+            <li class="alert" [class.level-critico]="g.average < d.minAverage - 2" [class.level-alto]="g.average >= d.minAverage - 2 && g.average < d.minAverage">
+              <div class="alert-body"><strong>{{ g.subject }}</strong></div>
+              <span class="kpi-trend" [class.positive]="g.average >= g.previousAverage">
+                <mat-icon>{{ g.average >= g.previousAverage ? 'trending_up' : 'trending_down' }}</mat-icon>
+              </span>
+              <span class="probability">{{ g.average | number: '1.1-1' }}</span>
+            </li>
+          }
+        </ul>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Trilha de Aprendizagem</mat-card-title>
+        <mat-card-subtitle>Conteúdos recomendados para as habilidades em que você mais errou</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        @if (d.trail.length === 0) {
+          <p class="alert-meta">Nenhuma habilidade com baixo desempenho por enquanto. Continue assim!</p>
+        }
+        <ul class="alerts">
+          @for (s of d.trail; track s.id) {
+            <li class="alert">
+              <mat-checkbox [checked]="s.done" (change)="toggle(s.id, $event.checked)" />
+              <div class="alert-body">
+                <a [href]="s.url" target="_blank" rel="noopener noreferrer"><strong>{{ s.title }}</strong></a>
+                <span class="alert-meta">{{ s.descriptor }} · {{ typeLabel(s.type) }}</span>
+              </div>
+            </li>
+          }
+        </ul>
+      </mat-card-content>
+      <mat-card-actions align="end">
+        <button mat-button type="button" [disabled]="refreshing()" (click)="refresh()">
+          {{ refreshing() ? 'Atualizando...' : 'Atualizar trilha' }}
+        </button>
+      </mat-card-actions>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-header><mat-card-title>Próximas Avaliações</mat-card-title></mat-card-header>
+      <mat-card-content>
+        <ul class="alerts">
+          @for (u of d.upcoming; track u.title) {
+            <li class="alert">
+              <span class="badge">{{ u.subject }}</span>
+              <div class="alert-body"><strong>{{ u.title }}</strong></div>
+              <span>{{ u.date | date: 'dd/MM/yyyy' }}</span>
+            </li>
+          }
+        </ul>
+      </mat-card-content>
+    </mat-card>
+  }
+</main>
